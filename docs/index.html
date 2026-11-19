@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patungan — group-buy escrow on Tari Ootle</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1f2328; background: #f6f8fa; }
+  header { background: #0d2b45; color: #fff; padding: 28px 20px; }
+  header h1 { margin: 0 0 6px; font-size: 28px; }
+  header p { margin: 4px 0; opacity: .9; max-width: 720px; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px; }
+  .card { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .muted { color: #656d76; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab { border: 1px solid #d0d7de; background: #fff; border-radius: 999px; padding: 6px 16px; cursor: pointer; font-size: 15px; }
+  .tab.active { background: #0d2b45; color: #fff; border-color: #0d2b45; }
+  .acct { border: 1px solid #d0d7de; background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; text-align: left; }
+  .acct.active { border-color: #0d2b45; box-shadow: 0 0 0 2px #0d2b45 inset; }
+  .acct strong { display: block; }
+  .acct span { font-size: 14px; }
+  .acct em { display: block; font-size: 12px; color: #656d76; font-style: normal; }
+  #accounts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bar { height: 14px; background: #eaeef2; border-radius: 999px; overflow: hidden; }
+  .bar div { height: 100%; background: #1a7f37; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  th, td { border-bottom: 1px solid #eaeef2; padding: 6px 4px; text-align: left; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 12px; }
+  .actions label { font-size: 14px; }
+  .actions input { width: 110px; padding: 6px; font-size: 15px; }
+  button { cursor: pointer; font-size: 15px; padding: 7px 14px; border-radius: 8px; border: 1px solid #d0d7de; background: #f6f8fa; }
+  button:hover { background: #eaeef2; }
+  #btn-release { background: #1a7f37; color: #fff; border-color: #1a7f37; }
+  .epoch { margin-top: 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .msg { min-height: 20px; font-weight: 600; }
+  .logrow { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid #eaeef2; }
+  .logrow em { color: #656d76; font-size: 13px; }
+  code { background: #eaeef2; padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+  form#create label { display: block; margin-bottom: 10px; font-size: 14px; }
+  form#create input { display: block; width: 100%; max-width: 420px; padding: 8px; font-size: 15px; margin-top: 4px; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 20px 30px; color: #656d76; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Patungan — group-buy escrow on Tari Ootle</h1>
+  <p>A pot that only pays the seller once the goal is reached — or refunds everyone
+  if the deadline passes. No organizer ever holds the money.</p>
+  <p>Built for the Tari November Build Contest (theme: MVP). Built with an AI agent —
+  officially allowed in this contest.</p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="sim">Simulation (no wallet)</button>
+    <button class="tab" data-tab="chain">On-chain</button>
+  </div>
+
+  <section id="tab-sim">
+    <div class="card">
+      <h2 style="margin-top:0">1 · Pick who you are</h2>
+      <p class="muted">Demo money only — every account starts with 5,000 TARI. The organizer opens
+      pots; the seller receives them; anyone can contribute, release, or refund.</p>
+      <div id="accounts"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">2 · Open a pot</h2>
+      <form id="create">
+        <label>What is the group buying?
+          <input id="f-title" value="Beli 1 ekor kambing qurban bareng" maxlength="140">
+        </label>
+        <label>Goal (TARI)
+          <input id="f-goal" type="number" min="1" value="1000">
+        </label>
+        <label>Deadline (epochs from now — about 20 min each on mainnet)
+          <input id="f-deadline" type="number" min="1" value="10">
+        </label>
+        <button type="submit">Open pot</button>
+        <button type="button" id="btn-reset">Reset demo</button>
+      </form>
+    </div>
+
+    <div class="card" id="pot"></div>
+
+    <div class="card">
+      <h2 style="margin-top:0">What happened — and the Ootle call behind it</h2>
+      <div id="log"></div>
+    </div>
+  </section>
+
+  <section id="tab-chain" hidden>
+    <div class="card" id="chain-body"></div>
+  </section>
+</main>
+<footer>
+  <p>Simulation amounts are whole TARI for readability; on-chain amounts are micro-Tari
+  (1 TARI = 1,000,000 µT). The simulation enforces the exact rules of
+  <code>template/src/lib.rs</code> — open pots only, contributions until the deadline epoch,
+  release only at the goal, refunds after a missed deadline or a cancel, no cancel once funded.</p>
+  <p>Source (MIT): <a href="https://github.com/backburner036-prog/tari-patungan">github.com/backburner036-prog/tari-patungan</a></p>
+</footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

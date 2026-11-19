@@ -73,6 +73,7 @@ cd template
 cargo test                                        # 10 engine tests
 cargo build --release --target wasm32-unknown-unknown
 # binary: target/wasm32-unknown-unknown/release/patungan.wasm
+# (131,473 bytes, sha256 03ae76b5af461b7cccb0574d7e9ea35aaa476e856b394ab8283e5e8b9eca6987)
 
 cd ../docs
 node --test app.test.js                           # 9 simulation tests

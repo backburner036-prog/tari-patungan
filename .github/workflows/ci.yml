@@ -14,3 +14,5 @@ jobs:
         with: {node-version: 20}
       - run: node --check docs/app.js && node --check docs/sim.js && node --check docs/config.js
       - run: node --test docs/app.test.js
+      - name: Repository smoke check
+        run: python3 tests/smoke.py

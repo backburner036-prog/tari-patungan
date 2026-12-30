@@ -2,6 +2,8 @@
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
+**Docs:** [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
 > **Tari November Build Contest entry (theme: MVP).**
 > Demo (no wallet): https://backburner036-prog.github.io/tari-patungan/
 > Template: `template/` (Rust → WASM) · Tests: `template/tests/patungan.rs`

@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: {node-version: 20}
       - run: node --check docs/app.js && node --check docs/sim.js && node --check docs/config.js
       - run: node --test docs/app.test.js
